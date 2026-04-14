@@ -37,7 +37,7 @@ try:
     from websockets.protocol import State
 except ModuleNotFoundError as e:
     logger.error(f"Exception: {e}")
-    logger.error("In order to use Dograh TTS, you need to `pip install websockets`.")
+    logger.error("In order to use Aero AI TTS, you need to `pip install websockets`.")
     raise Exception(f"Missing module: {e}")
 
 
@@ -47,7 +47,7 @@ def calculate_word_times(
     """Calculate word timestamps from alignment information.
 
     Args:
-        alignment_info: Word alignment data from Dograh API.
+        alignment_info: Word alignment data from Aero AI API.
         cumulative_time: Base time offset for this chunk.
 
     Returns:
@@ -85,7 +85,7 @@ class DograhTTSService(WebsocketTTSService):
 
     This service provides real-time text-to-speech using Dograh's unified WebSocket API.
     The actual TTS provider (ElevenLabs, OpenAI, Deepgram, etc.) is determined by the
-    Dograh backend configuration. Supports word-level timestamps and audio streaming.
+    Aero AI backend configuration. Supports word-level timestamps and audio streaming.
     """
 
     Settings = DograhTTSSettings
@@ -101,11 +101,11 @@ class DograhTTSService(WebsocketTTSService):
         text_aggregation_mode: Optional[TextAggregationMode] = None,
         **kwargs,
     ):
-        """Initialize Dograh TTS service.
+        """Initialize Aero AI TTS service.
 
         Args:
-            api_key: The Dograh API key for authentication.
-            base_url: WebSocket base URL for Dograh API. Defaults to "wss://services.dograh.com".
+            api_key: The Aero AI API key for authentication.
+            base_url: WebSocket base URL for Aero AI API. Defaults to "wss://services.dograh.com".
             ws_path: WebSocket path for TTS streaming. Defaults to "/api/v1/tts/stream".
             sample_rate: Output audio sample rate in Hz. Defaults to None.
             settings: TTS settings including model, voice, speed, pitch, volume.
@@ -158,7 +158,7 @@ class DograhTTSService(WebsocketTTSService):
         """Check if this service can generate processing metrics.
 
         Returns:
-            True, as Dograh service supports metrics generation.
+            True, as Aero AI service supports metrics generation.
         """
         return True
 
@@ -176,7 +176,7 @@ class DograhTTSService(WebsocketTTSService):
         self._voice_settings["language"] = language.value
 
     async def _connect_websocket(self):
-        """Establish the websocket connection to Dograh TTS service."""
+        """Establish the websocket connection to Aero AI TTS service."""
         try:
             if self._websocket and self._websocket.state is State.OPEN:
                 return
@@ -187,7 +187,7 @@ class DograhTTSService(WebsocketTTSService):
                 "Content-Type": "application/json",
             }
 
-            logger.debug(f"Connecting to Dograh TTS WebSocket at {url}")
+            logger.debug(f"Connecting to Aero AI TTS WebSocket at {url}")
             self._websocket = await websocket_connect(url, additional_headers=headers)
 
             # Send initial configuration
@@ -205,30 +205,30 @@ class DograhTTSService(WebsocketTTSService):
 
             await self._websocket.send(json.dumps(config_msg))
 
-            logger.info(f"Connected to Dograh TTS service")
+            logger.info(f"Connected to Aero AI TTS service")
 
         except Exception as e:
             self._websocket = None
-            logger.error(f"Failed to connect to Dograh TTS service: {e}")
+            logger.error(f"Failed to connect to Aero AI TTS service: {e}")
             raise
 
     async def _disconnect_websocket(self):
-        """Close the websocket connection to Dograh TTS service."""
+        """Close the websocket connection to Aero AI TTS service."""
         try:
             await self.stop_all_metrics()
 
             if self._websocket:
-                logger.debug("Disconnecting from Dograh TTS service")
+                logger.debug("Disconnecting from Aero AI TTS service")
                 await self._websocket.close()
-                logger.debug("Disconnected from Dograh TTS service")
+                logger.debug("Disconnected from Aero AI TTS service")
         except Exception as e:
-            logger.error(f"Error disconnecting from Dograh TTS service: {e}")
+            logger.error(f"Error disconnecting from Aero AI TTS service: {e}")
         finally:
             await self.remove_active_audio_context()
             self._websocket = None
 
     async def _connect(self):
-        """Connect to the Dograh TTS service with full initialization."""
+        """Connect to the Aero AI TTS service with full initialization."""
         await super()._connect()
 
         await self._connect_websocket()
@@ -240,7 +240,7 @@ class DograhTTSService(WebsocketTTSService):
             self._keepalive_task = self.create_task(self._keepalive_task_handler())
 
     async def _disconnect(self):
-        """Disconnect from Dograh TTS service and clean up tasks."""
+        """Disconnect from Aero AI TTS service and clean up tasks."""
         await super()._disconnect()
 
         if self._receive_task:
@@ -366,7 +366,7 @@ class DograhTTSService(WebsocketTTSService):
                 logger.error(f"Failed to decode message from Dograh: {e}")
                 raise
             except Exception as e:
-                logger.error(f"Error processing Dograh TTS message: {e}")
+                logger.error(f"Error processing Aero AI TTS message: {e}")
                 raise
 
     async def _keepalive_task_handler(self):
@@ -455,7 +455,7 @@ class DograhTTSService(WebsocketTTSService):
             yield ErrorFrame(error=f"Unknown error occurred: {e}")
 
     async def _close_context(self, context_id: str):
-        """Close a Dograh TTS context via WebSocket.
+        """Close a Aero AI TTS context via WebSocket.
 
         Args:
             context_id: The context ID to close.
@@ -477,11 +477,11 @@ class DograhTTSService(WebsocketTTSService):
         self._reset_state()
 
     async def on_audio_context_interrupted(self, context_id: str):
-        """Close the Dograh context when the bot is interrupted."""
+        """Close the Aero AI context when the bot is interrupted."""
         await self._close_context(context_id)
 
     async def on_audio_context_completed(self, context_id: str):
-        """Close the Dograh context after all audio has been played."""
+        """Close the Aero AI context after all audio has been played."""
         await self._close_context(context_id)
 
     async def flush_audio(self, context_id: Optional[str] = None):

@@ -21,7 +21,7 @@ class DograhLLMService(OpenAILLMService):
 
     This service extends OpenAILLMService to connect to Dograh's unified API endpoint
     while maintaining full compatibility with OpenAI's interface. The actual LLM provider
-    (OpenAI, Groq, Google, etc.) is determined by the Dograh backend configuration.
+    (OpenAI, Groq, Google, etc.) is determined by the Aero AI backend configuration.
     """
 
     def __init__(
@@ -32,11 +32,11 @@ class DograhLLMService(OpenAILLMService):
         settings: Optional[OpenAILLMSettings] = None,
         **kwargs,
     ):
-        """Initialize Dograh LLM service.
+        """Initialize Aero AI LLM service.
 
         Args:
-            api_key: The Dograh API key for authentication.
-            base_url: The base URL for Dograh API. Defaults to "https://services.dograh.com/api/v1/llm".
+            api_key: The Aero AI API key for authentication.
+            base_url: The base URL for Aero AI API. Defaults to "https://services.dograh.com/api/v1/llm".
             settings: LLM settings including model, temperature, etc.
             **kwargs: Additional keyword arguments passed to OpenAILLMService.
         """
@@ -47,7 +47,7 @@ class DograhLLMService(OpenAILLMService):
         self._start_metadata = None
 
     def create_client(self, api_key=None, base_url=None, **kwargs):
-        """Create OpenAI-compatible client for Dograh API endpoint.
+        """Create OpenAI-compatible client for Aero AI API endpoint.
 
         Args:
             api_key: API key for authentication. If None, uses instance api_key.
@@ -57,7 +57,7 @@ class DograhLLMService(OpenAILLMService):
         Returns:
             An OpenAI-compatible client configured for Dograh's API.
         """
-        logger.debug(f"Creating Dograh LLM client with base URL: {base_url or self._base_url}")
+        logger.debug(f"Creating Aero AI LLM client with base URL: {base_url or self._base_url}")
         return super().create_client(api_key, base_url, **kwargs)
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:

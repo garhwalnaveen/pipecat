@@ -78,8 +78,8 @@ class DograhSTTService(STTService, WebsocketService):
         """Initialize STT service.
 
         Args:
-            api_key: The Dograh API key for authentication.
-            base_url: WebSocket base URL for Dograh API. Defaults to "wss://services.dograh.com".
+            api_key: The Aero AI API key for authentication.
+            base_url: WebSocket base URL for Aero AI API. Defaults to "wss://services.dograh.com".
             ws_path: WebSocket path for STT streaming. Defaults to "/api/v1/stt/stream".
             sample_rate: Audio sample rate in Hz. Defaults to None.
             interim_results: Whether to receive interim transcription results.
@@ -330,7 +330,7 @@ class DograhSTTService(STTService, WebsocketService):
         pass
 
     async def _send_finalize(self):
-        """Send finalize message to Dograh server to flush the current transcript."""
+        """Send finalize message to Aero AI server to flush the current transcript."""
         if self._websocket and self._websocket.state == State.OPEN:
             finalize_msg = json.dumps({"type": "finalize"})
             await self._websocket.send(finalize_msg)
@@ -437,14 +437,14 @@ class DograhSTTService(STTService, WebsocketService):
         await super().process_frame(frame, direction)
 
         if isinstance(frame, VADUserStoppedSpeakingFrame):
-            # Send finalize to flush the current transcript from Deepgram (via Dograh server)
+            # Send finalize to flush the current transcript from Deepgram (via Aero AI server)
             if self._websocket and self._websocket.state == State.OPEN:
                 self.request_finalize()
                 await self._send_finalize()
                 logger.trace(f"Triggered finalize event on: {frame.name=}, {direction=}")
 
     async def run_stt(self, audio: bytes) -> AsyncGenerator[Frame, None]:
-        """Send audio data to Dograh for transcription.
+        """Send audio data to Aero AI for transcription.
 
         Args:
             audio: Raw audio bytes to transcribe.
