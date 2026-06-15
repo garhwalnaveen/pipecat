@@ -280,6 +280,8 @@ class UserTurnController(BaseObject):
     ):
         # Prevent two consecutive user turn stops.
         if not self._user_turn:
+            for s in self._user_turn_strategies.stop or []:
+                await s.reset()
             return
 
         self._user_turn = False
